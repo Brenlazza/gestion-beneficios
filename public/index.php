@@ -13,7 +13,7 @@ $c = isset($_GET['c']) ? $_GET['c'] : 'home';
 $a = isset($_GET['a']) ? $_GET['a'] : 'inicio';
 
 $rutas = [
-    'home' => ['HomeController', ['inicio','panel','buscar']],
+    'home' => ['HomeController', ['inicio','panel','buscar','nosotros','comoFunciona','preguntas','contacto','privacidad','terminos']],
     'usuario' => ['UsuarioController', ['login','registro','perfil','salir']],
     'campania' => ['CampaniaController', ['inicio','crear','editar','estado']],
     'producto' => ['ProductoController', ['inicio','crear','editar','ajustar']],

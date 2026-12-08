@@ -1,0 +1,10 @@
+<?php require __DIR__.'/../header.php'; require __DIR__.'/../navbar.php'; ?>
+<main class="container pagina-estatica py-5">
+  <header class="encabezado-pagina mb-5"><span class="badge text-bg-primary mb-3"><?=icono('info')?> Acerca del proyecto</span><h1 class="display-6 fw-bold titulo-con-icono"><?=icono('corazon','icono-verde icono-lg')?> Tecnología para organizar acciones solidarias</h1><p class="lead text-secondary">El Sistema de Gestión de Beneficios fue pensado para escuelas, clubes y organizaciones sin fines de lucro que recaudan fondos mediante la venta de productos.</p></header>
+  <section class="row g-4 mb-5">
+    <div class="col-md-6"><div class="card h-100 p-4"><h2 class="h4">El problema</h2><p class="text-secondary mb-0">Las ventas, el stock y las cobranzas suelen registrarse en cuadernos, mensajes o planillas separadas. Esto dificulta conocer cuánto se vendió, qué debe rendir cada vendedor y qué productos quedan disponibles.</p></div></div>
+    <div class="col-md-6"><div class="card h-100 p-4"><h2 class="h4">La propuesta</h2><p class="text-secondary mb-0">Centralizar campañas, productos, vendedores, ventas, pagos, entregas y rendiciones en una aplicación web sencilla, permitiendo consultar información actualizada desde distintos dispositivos.</p></div></div>
+  </section>
+  <section><h2 class="h3 mb-4">Principios del sistema</h2><div class="row g-3"><div class="col-md-4"><div class="border rounded-3 p-4 h-100"><h3 class="h5 text-primary">Claridad</h3><p class="text-secondary mb-0">Información ordenada y comprensible para usuarios no técnicos.</p></div></div><div class="col-md-4"><div class="border rounded-3 p-4 h-100"><h3 class="h5 text-success">Control</h3><p class="text-secondary mb-0">Seguimiento de stock, cobros, deudas y rendiciones.</p></div></div><div class="col-md-4"><div class="border rounded-3 p-4 h-100"><h3 class="h5 text-primary">Transparencia</h3><p class="text-secondary mb-0">Cada operación queda vinculada con su campaña y vendedor.</p></div></div></div></section>
+</main>
+<?php require __DIR__.'/../footer.php'; ?>

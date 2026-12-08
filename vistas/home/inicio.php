@@ -8,7 +8,7 @@
         <h1 class="display-5 fw-bold mb-3">Gestioná tus campañas solidarias en un solo lugar</h1>
         <p class="lead text-secondary mb-4">Controlá productos, stock, vendedores, ventas, pagos, entregas y rendiciones de manera sencilla.</p>
         <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 text-secondary">
-          <span>✓ Información ordenada</span><span>✓ Reportes claros</span><span>✓ Acceso responsive</span>
+          <span><?=icono('exito','icono-verde')?> Información ordenada</span><span><?=icono('exito','icono-verde')?> Reportes claros</span><span><?=icono('exito','icono-verde')?> Acceso responsive</span>
         </div>
       </div>
       <div class="col-lg-7 text-center">
@@ -20,10 +20,10 @@
   <section class="container pb-5" aria-labelledby="funciones-principales">
     <div class="text-center mb-4"><h2 id="funciones-principales" class="h3 fw-bold">Todo lo necesario para gestionar un beneficio</h2><p class="text-secondary mb-0">Las tareas más importantes, reunidas en un mismo sistema.</p></div>
     <div class="row g-3">
-      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon" aria-hidden="true">▣</span><h3 class="h5 mt-3">Campañas</h3><p class="text-secondary mb-0">Creación, activación y seguimiento de cada beneficio.</p></div></div>
-      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon success" aria-hidden="true">▦</span><h3 class="h5 mt-3">Productos y stock</h3><p class="text-secondary mb-0">Control de productos disponibles y alertas de stock bajo.</p></div></div>
-      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon warning" aria-hidden="true">$</span><h3 class="h5 mt-3">Ventas y pagos</h3><p class="text-secondary mb-0">Registro de operaciones, cobros y montos pendientes.</p></div></div>
-      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon" aria-hidden="true">↗</span><h3 class="h5 mt-3">Reportes</h3><p class="text-secondary mb-0">Indicadores claros para acompañar cada decisión.</p></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon" aria-hidden="true"><?=icono('campania','icono-lg')?></span><h3 class="h5 mt-3">Campañas</h3><p class="text-secondary mb-0">Creación, activación y seguimiento de cada beneficio.</p></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon success" aria-hidden="true"><?=icono('producto','icono-lg')?></span><h3 class="h5 mt-3">Productos y stock</h3><p class="text-secondary mb-0">Control de productos disponibles y alertas de stock bajo.</p></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon warning" aria-hidden="true"><?=icono('pago','icono-lg')?></span><h3 class="h5 mt-3">Ventas y pagos</h3><p class="text-secondary mb-0">Registro de operaciones, cobros y montos pendientes.</p></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon" aria-hidden="true"><?=icono('reporte','icono-lg')?></span><h3 class="h5 mt-3">Reportes</h3><p class="text-secondary mb-0">Indicadores claros para acompañar cada decisión.</p></div></div>
     </div>
   </section>
 </main>

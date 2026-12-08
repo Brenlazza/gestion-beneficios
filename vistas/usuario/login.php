@@ -21,7 +21,7 @@ require __DIR__.'/../navbar.php';
                             <label class="form-label" for="password">Contraseña</label>
                             <input class="form-control" id="password" type="password" name="password" required>
                         </div>
-                        <button class="btn btn-primary w-100" type="submit">Ingresar</button>
+                        <button class="btn btn-primary w-100" type="submit"><?=icono('entrar')?>Ingresar</button>
                     </form>
                     <p class="text-center mt-4 mb-0">¿No tenés cuenta? <a href="index.php?c=usuario&a=registro">Registrate</a></p>
                 </div>

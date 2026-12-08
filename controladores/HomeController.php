@@ -4,6 +4,12 @@ class HomeController {
     private $conexion;
     public function __construct($conexion){$this->conexion=$conexion;}
     public function inicio(){if(usuarioActual()){header('Location: index.php?c=home&a=panel');exit;}require __DIR__.'/../vistas/home/inicio.php';}
+    public function nosotros(){require __DIR__.'/../vistas/paginas/nosotros.php';}
+    public function comoFunciona(){require __DIR__.'/../vistas/paginas/como_funciona.php';}
+    public function preguntas(){require __DIR__.'/../vistas/paginas/preguntas.php';}
+    public function contacto(){require __DIR__.'/../vistas/paginas/contacto.php';}
+    public function privacidad(){require __DIR__.'/../vistas/paginas/privacidad.php';}
+    public function terminos(){require __DIR__.'/../vistas/paginas/terminos.php';}
     public function panel(){
         requiereSesion();$stats=['vendido'=>0,'stock'=>0,'vendedores'=>0,'recaudado'=>0,'pendiente'=>0,'ventas'=>0,'productos_vendidos'=>0];
         if(esAdministrador()){

@@ -27,7 +27,7 @@ require __DIR__.'/../navbar.php';
                             <div class="form-text">Debe tener al menos 6 caracteres.</div>
                         </div>
                         <div class="alert alert-info">Tu cuenta se registrará con el perfil <strong>Vendedor</strong>.</div>
-                        <button class="btn btn-primary w-100" type="submit">Registrarme como vendedor</button>
+                        <button class="btn btn-primary w-100" type="submit"><?=icono('perfil')?>Registrarme como vendedor</button>
                     </form>
                     <p class="text-center mt-4 mb-0">¿Ya tenés cuenta? <a href="index.php?c=usuario&a=login">Ingresá</a></p>
                 </div>
