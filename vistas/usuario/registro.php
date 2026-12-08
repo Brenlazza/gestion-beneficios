@@ -8,7 +8,7 @@ require __DIR__.'/../navbar.php';
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4 p-md-5">
                     <h1 class="h3 text-center mb-2">Crear una cuenta</h1>
-                    <p class="text-secondary text-center mb-4">Después podrás completar tus datos y agregar una foto.</p>
+                    <p class="text-secondary text-center mb-4">El registro público crea únicamente cuentas de vendedor.</p>
                     <?php if (isset($error)): ?>
                         <div class="alert alert-danger" role="alert"><?= e($error) ?></div>
                     <?php endif; ?>
@@ -26,7 +26,8 @@ require __DIR__.'/../navbar.php';
                             <input class="form-control" id="password" type="password" name="password" minlength="6" required>
                             <div class="form-text">Debe tener al menos 6 caracteres.</div>
                         </div>
-                        <button class="btn btn-primary w-100" type="submit">Registrarse</button>
+                        <div class="alert alert-info">Tu cuenta se registrará con el perfil <strong>Vendedor</strong>.</div>
+                        <button class="btn btn-primary w-100" type="submit">Registrarme como vendedor</button>
                     </form>
                     <p class="text-center mt-4 mb-0">¿Ya tenés cuenta? <a href="index.php?c=usuario&a=login">Ingresá</a></p>
                 </div>

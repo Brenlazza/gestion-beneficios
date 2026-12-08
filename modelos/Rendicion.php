@@ -1,9 +1,48 @@
 <?php
 class Rendicion {
- private $db;
- function __construct($db){$this->db=$db;}
- function listar($user,$admin){$sql="SELECT r.*,u.nombre vendedor,c.nombre campania,COALESCE((SELECT GROUP_CONCAT(p.id ORDER BY p.id) FROM rendicion_pagos rp JOIN pagos p ON p.id=rp.pago_id WHERE rp.rendicion_id=r.id),'') pagos_ids FROM rendiciones r JOIN vendedores_campanias vc ON vc.id=r.vendedor_campania_id JOIN usuarios u ON u.id=vc.vendedor_id JOIN campanias c ON c.id=vc.campania_id WHERE ".($admin>0?'c.creado_por=?':'u.id=?').' ORDER BY r.id DESC';$id=$admin>0?$admin:$user;$s=$this->db->prepare($sql);$s->bind_param('i',$id);$s->execute();return $s->get_result()->fetch_all(MYSQLI_ASSOC);}
- function disponibles($user,$admin){$sql="SELECT p.id,p.monto,p.fecha_pago,v.cliente,u.nombre vendedor,c.nombre campania FROM pagos p JOIN ventas v ON v.id=p.venta_id JOIN vendedores_campanias vc ON vc.id=p.vendedor_campania_id JOIN usuarios u ON u.id=vc.vendedor_id JOIN campanias c ON c.id=vc.campania_id WHERE NOT EXISTS(SELECT 1 FROM rendicion_pagos rp JOIN rendiciones r ON r.id=rp.rendicion_id WHERE rp.pago_id=p.id AND r.estado IN ('PENDIENTE','APROBADA')) AND ".($admin>0?'c.creado_por=?':'u.id=?').' ORDER BY p.id DESC';$id=$admin>0?$admin:$user;$s=$this->db->prepare($sql);$s->bind_param('i',$id);$s->execute();return $s->get_result()->fetch_all(MYSQLI_ASSOC);}
- function crear($ids,$fecha,$obs,$user,$admin){$ids=array_values(array_unique(array_map('intval',$ids)));if(!$ids)throw new Exception('Seleccioná al menos un pago.');$this->db->begin_transaction();try{$asignacion=0;$total=0;foreach($ids as $id){$s=$this->db->prepare('SELECT p.monto,p.vendedor_campania_id,vc.vendedor_id,c.creado_por FROM pagos p JOIN vendedores_campanias vc ON vc.id=p.vendedor_campania_id JOIN campanias c ON c.id=vc.campania_id WHERE p.id=? FOR UPDATE');$s->bind_param('i',$id);$s->execute();$p=$s->get_result()->fetch_assoc();if(!$p||($admin>0?(int)$p['creado_por']!==$admin:(int)$p['vendedor_id']!==$user)||($asignacion&&$asignacion!=(int)$p['vendedor_campania_id']))throw new Exception('Los pagos deben ser del mismo vendedor y campaña.');$s=$this->db->prepare("SELECT 1 FROM rendicion_pagos rp JOIN rendiciones r ON r.id=rp.rendicion_id WHERE rp.pago_id=? AND r.estado IN ('PENDIENTE','APROBADA') LIMIT 1");$s->bind_param('i',$id);$s->execute();if($s->get_result()->fetch_row())throw new Exception('Uno de los pagos ya está rendido o pendiente de aprobación.');$asignacion=(int)$p['vendedor_campania_id'];$total+=(float)$p['monto'];}$s=$this->db->prepare('INSERT INTO rendiciones(vendedor_campania_id,fecha_rendicion,monto_declarado,observacion) VALUES(?,?,?,?)');$s->bind_param('isds',$asignacion,$fecha,$total,$obs);$s->execute();$rid=$this->db->insert_id;foreach($ids as $id){$s=$this->db->prepare('INSERT INTO rendicion_pagos(rendicion_id,pago_id) VALUES(?,?)');$s->bind_param('ii',$rid,$id);$s->execute();}$this->db->commit();}catch(Throwable $e){$this->db->rollback();throw $e;}}
- function cambiarEstado($id,$estado,$admin){$s=$this->db->prepare("UPDATE rendiciones r JOIN vendedores_campanias vc ON vc.id=r.vendedor_campania_id JOIN campanias c ON c.id=vc.campania_id SET r.estado=? WHERE r.id=? AND c.creado_por=? AND r.estado='PENDIENTE'");$s->bind_param('sii',$estado,$id,$admin);$s->execute();return $s->affected_rows>0;}
+    private $conexion;
+    public function __construct($conexion) { $this->conexion=$conexion; }
+
+    public function listar($usuarioId=0,$administradorId=0) {
+        $sql="SELECT r.*,u.nombre vendedor,c.nombre campania,COUNT(rp.pago_id) cantidad_pagos
+              FROM rendiciones r INNER JOIN vendedores_campanias vc ON vc.id=r.vendedor_campania_id
+              INNER JOIN usuarios u ON u.id=vc.vendedor_id INNER JOIN campanias c ON c.id=vc.campania_id
+              LEFT JOIN rendicion_pagos rp ON rp.rendicion_id=r.id";
+        if($usuarioId>0){$sql.=' WHERE u.id=?';$filtro=$usuarioId;}else{$sql.=' WHERE c.creado_por=?';$filtro=$administradorId;}
+        $sql.=' GROUP BY r.id ORDER BY r.id DESC';$stmt=$this->conexion->prepare($sql);$stmt->bind_param('i',$filtro);$stmt->execute();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function crear($asignacion,$fecha,$pagoIds,$observacion,$usuarioId=0,$administradorId=0) {
+        if(!$pagoIds) throw new Exception('Seleccioná al menos un pago para rendir.');
+        $pagoIds=array_values(array_unique(array_map('intval',$pagoIds)));
+        $this->conexion->begin_transaction();
+        try {
+            $total=0;
+            foreach($pagoIds as $pagoId){
+                $sql="SELECT p.monto,u.id vendedor_id,c.creado_por,vc.id asignacion_id,rp.pago_id ya_rendido
+                      FROM pagos p INNER JOIN ventas v ON v.id=p.venta_id
+                      INNER JOIN vendedores_campanias vc ON vc.id=v.vendedor_campania_id
+                      INNER JOIN usuarios u ON u.id=vc.vendedor_id INNER JOIN campanias c ON c.id=vc.campania_id
+                      LEFT JOIN rendicion_pagos rp ON rp.pago_id=p.id WHERE p.id=? FOR UPDATE";
+                $stmt=$this->conexion->prepare($sql);$stmt->bind_param('i',$pagoId);$stmt->execute();$pago=$stmt->get_result()->fetch_assoc();
+                if(!$pago || $pago['ya_rendido']) throw new Exception('Uno de los pagos ya no está disponible.');
+                if((int)$pago['asignacion_id']!==$asignacion) throw new Exception('Todos los pagos deben pertenecer a la misma campaña y vendedor.');
+                if($usuarioId>0 && (int)$pago['vendedor_id']!==$usuarioId) throw new Exception('No podés rendir pagos de otro vendedor.');
+                if($administradorId>0 && (int)$pago['creado_por']!==$administradorId) throw new Exception('El pago no pertenece a una de tus campañas.');
+                $total+=(float)$pago['monto'];
+            }
+            $stmt=$this->conexion->prepare('INSERT INTO rendiciones(vendedor_campania_id,fecha_rendicion,monto_declarado,observacion) VALUES(?,?,?,?)');
+            $stmt->bind_param('isds',$asignacion,$fecha,$total,$observacion);$stmt->execute();$rendicionId=$this->conexion->insert_id;
+            $stmt=$this->conexion->prepare('INSERT INTO rendicion_pagos(rendicion_id,pago_id) VALUES(?,?)');
+            foreach($pagoIds as $pagoId){$stmt->bind_param('ii',$rendicionId,$pagoId);$stmt->execute();}
+            $this->conexion->commit();return true;
+        }catch(Exception $e){$this->conexion->rollback();throw $e;}
+    }
+
+    public function cambiarEstado($id,$estado,$administradorId) {
+        $sql='UPDATE rendiciones r INNER JOIN vendedores_campanias vc ON vc.id=r.vendedor_campania_id INNER JOIN campanias c ON c.id=vc.campania_id SET r.estado=? WHERE r.id=? AND c.creado_por=?';
+        $stmt=$this->conexion->prepare($sql);$stmt->bind_param('sii',$estado,$id,$administradorId);
+        return $stmt->execute() && $stmt->affected_rows>0;
+    }
 }

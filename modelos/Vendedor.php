@@ -1,23 +1,85 @@
 <?php
 class Vendedor {
- private $db;
- function __construct($db){$this->db=$db;}
- function listar($admin){
-  $s=$this->db->prepare("SELECT u.id,u.nombre,u.email,u.telefono,u.activo,COUNT(DISTINCT vc.id) campanias FROM usuarios u LEFT JOIN vendedores_campanias vc ON vc.vendedor_id=u.id AND vc.campania_id IN (SELECT id FROM campanias WHERE creado_por=?) WHERE u.rol='VENDEDOR' AND u.activo=1 AND NOT EXISTS(SELECT 1 FROM vendedores_campanias x JOIN campanias c ON c.id=x.campania_id WHERE x.vendedor_id=u.id AND x.estado='ACTIVO' AND c.estado='ACTIVA' AND c.creado_por<>?) GROUP BY u.id ORDER BY u.nombre");$s->bind_param('ii',$admin,$admin);$s->execute();return $s->get_result()->fetch_all(MYSQLI_ASSOC);
- }
- function asignaciones($admin){$s=$this->db->prepare('SELECT vc.id,vc.estado,vc.observaciones,u.nombre vendedor,c.nombre campania,c.estado campania_estado FROM vendedores_campanias vc JOIN usuarios u ON u.id=vc.vendedor_id JOIN campanias c ON c.id=vc.campania_id WHERE c.creado_por=? ORDER BY vc.id DESC');$s->bind_param('i',$admin);$s->execute();return $s->get_result()->fetch_all(MYSQLI_ASSOC);}
- function asignacionesVendedor($id){$s=$this->db->prepare('SELECT c.nombre,c.descripcion,vc.estado,vc.observaciones FROM vendedores_campanias vc JOIN campanias c ON c.id=vc.campania_id WHERE vc.vendedor_id=? ORDER BY vc.id DESC');$s->bind_param('i',$id);$s->execute();return $s->get_result()->fetch_all(MYSQLI_ASSOC);}
- function asignar($vendedor,$campania,$admin){
-  $s=$this->db->prepare("SELECT 1 FROM campanias WHERE id=? AND creado_por=? AND estado='ACTIVA'");$s->bind_param('ii',$campania,$admin);$s->execute();if(!$s->get_result()->fetch_row())throw new Exception('La campaña no es tuya o no está activa.');
-  $s=$this->db->prepare("SELECT 1 FROM usuarios WHERE id=? AND rol='VENDEDOR' AND activo=1 AND NOT EXISTS(SELECT 1 FROM vendedores_campanias vc JOIN campanias c ON c.id=vc.campania_id WHERE vc.vendedor_id=usuarios.id AND vc.estado='ACTIVO' AND c.estado='ACTIVA' AND c.creado_por<>?)");$s->bind_param('ii',$vendedor,$admin);$s->execute();if(!$s->get_result()->fetch_row())throw new Exception('El vendedor está asignado a una campaña activa de otro administrador.');
-  $s=$this->db->prepare("INSERT INTO vendedores_campanias(vendedor_id,campania_id,estado,observaciones) VALUES(?,?,'ACTIVO',NULL) ON DUPLICATE KEY UPDATE estado='ACTIVO',observaciones=NULL");$s->bind_param('ii',$vendedor,$campania);return $s->execute();
- }
- function cambiarEstado($id,$estado,$observaciones,$admin){$s=$this->db->prepare('UPDATE vendedores_campanias vc JOIN campanias c ON c.id=vc.campania_id SET vc.estado=?,vc.observaciones=? WHERE vc.id=? AND c.creado_por=?');$s->bind_param('ssii',$estado,$observaciones,$id,$admin);$s->execute();return $s->affected_rows>0;}
- function opcionesAsignacion($usuarioId=0,$soloActivas=true,$admin=0){
-  $sql="SELECT vc.id,vc.campania_id,u.nombre vendedor,c.nombre campania FROM vendedores_campanias vc JOIN usuarios u ON u.id=vc.vendedor_id JOIN campanias c ON c.id=vc.campania_id WHERE vc.estado='ACTIVO'";
-  if($soloActivas)$sql.=" AND c.estado='ACTIVA'";
-  if($usuarioId>0){$sql.=' AND u.id=?';$id=$usuarioId;}
-  else {$sql.=' AND c.creado_por=?';$id=$admin;}
-  $s=$this->db->prepare($sql.' ORDER BY c.nombre,u.nombre');$s->bind_param('i',$id);$s->execute();return $s->get_result()->fetch_all(MYSQLI_ASSOC);
- }
+    private $conexion;
+    public function __construct($conexion) { $this->conexion = $conexion; }
+
+    public function listarDisponibles($administradorId) {
+        $sql = "SELECT u.id,u.nombre,u.email,u.telefono,u.activo,
+                       COUNT(DISTINCT CASE WHEN c.creado_por=? THEN vc.id END) campanias_propias
+                FROM usuarios u
+                LEFT JOIN vendedores_campanias vc ON vc.vendedor_id=u.id
+                LEFT JOIN campanias c ON c.id=vc.campania_id
+                WHERE u.rol='VENDEDOR'
+                  AND NOT EXISTS (
+                    SELECT 1 FROM vendedores_campanias otra
+                    INNER JOIN campanias ca ON ca.id=otra.campania_id
+                    WHERE otra.vendedor_id=u.id AND otra.estado='ACTIVO'
+                      AND ca.estado='ACTIVA' AND ca.creado_por<>?
+                  )
+                GROUP BY u.id ORDER BY u.nombre";
+        $stmt=$this->conexion->prepare($sql); $stmt->bind_param('ii',$administradorId,$administradorId); $stmt->execute();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function asignaciones($administradorId) {
+        $sql = "SELECT vc.id,vc.estado,vc.observacion,u.nombre vendedor,c.nombre campania,c.estado campania_estado
+                FROM vendedores_campanias vc
+                INNER JOIN usuarios u ON u.id=vc.vendedor_id
+                INNER JOIN campanias c ON c.id=vc.campania_id
+                WHERE c.creado_por=? ORDER BY vc.id DESC";
+        $stmt=$this->conexion->prepare($sql); $stmt->bind_param('i',$administradorId); $stmt->execute();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function asignar($vendedor, $campania, $administradorId) {
+        $sqlOtro = "SELECT COUNT(*) total FROM vendedores_campanias vc INNER JOIN campanias c ON c.id=vc.campania_id
+                    WHERE vc.vendedor_id=? AND vc.estado='ACTIVO' AND c.estado='ACTIVA' AND c.creado_por<>?";
+        $stmt=$this->conexion->prepare($sqlOtro); $stmt->bind_param('ii',$vendedor,$administradorId); $stmt->execute();
+        if ((int)$stmt->get_result()->fetch_assoc()['total'] > 0) throw new Exception('El vendedor ya está asignado a una campaña activa de otro administrador.');
+
+        $sql = "INSERT INTO vendedores_campanias(vendedor_id,campania_id,estado,observacion)
+                SELECT u.id,c.id,'ACTIVO',NULL FROM usuarios u INNER JOIN campanias c ON c.id=?
+                WHERE u.id=? AND u.rol='VENDEDOR' AND u.activo=1 AND c.creado_por=? AND c.estado='ACTIVA'";
+        $stmt=$this->conexion->prepare($sql); $stmt->bind_param('iii',$campania,$vendedor,$administradorId);
+        if (!$stmt->execute() || $stmt->affected_rows===0) throw new Exception('No se pudo realizar la asignación.');
+        return true;
+    }
+
+    public function cambiarEstado($id, $estado, $observacion, $administradorId) {
+        if($estado==='ACTIVO'){
+            $sql="SELECT vc.vendedor_id FROM vendedores_campanias vc INNER JOIN campanias c ON c.id=vc.campania_id WHERE vc.id=? AND c.creado_por=?";
+            $stmt=$this->conexion->prepare($sql);$stmt->bind_param('ii',$id,$administradorId);$stmt->execute();$fila=$stmt->get_result()->fetch_assoc();
+            if(!$fila)throw new Exception('La asignación no te pertenece.');
+            $vendedorId=(int)$fila['vendedor_id'];
+            $sql="SELECT COUNT(*) total FROM vendedores_campanias otra INNER JOIN campanias ca ON ca.id=otra.campania_id WHERE otra.vendedor_id=? AND otra.estado='ACTIVO' AND ca.estado='ACTIVA' AND ca.creado_por<>?";
+            $stmt=$this->conexion->prepare($sql);$stmt->bind_param('ii',$vendedorId,$administradorId);$stmt->execute();
+            if((int)$stmt->get_result()->fetch_assoc()['total']>0)throw new Exception('No se puede reactivar: el vendedor participa en una campaña activa de otro administrador.');
+        }
+        $sql = 'UPDATE vendedores_campanias vc INNER JOIN campanias c ON c.id=vc.campania_id SET vc.estado=?,vc.observacion=? WHERE vc.id=? AND c.creado_por=?';
+        $stmt=$this->conexion->prepare($sql); $stmt->bind_param('ssii',$estado,$observacion,$id,$administradorId);
+        return $stmt->execute();
+    }
+
+    public function opcionesAsignacion($usuarioId, $administradorId=0, $soloActivas=true) {
+        $sql = "SELECT vc.id,vc.campania_id,u.nombre vendedor,c.nombre campania,c.descripcion
+                FROM vendedores_campanias vc INNER JOIN usuarios u ON u.id=vc.vendedor_id
+                INNER JOIN campanias c ON c.id=vc.campania_id WHERE vc.estado='ACTIVO'";
+        if ($soloActivas) $sql .= " AND c.estado='ACTIVA'";
+        if ($usuarioId>0) {
+            $stmt=$this->conexion->prepare($sql.' AND u.id=? ORDER BY c.nombre');
+            $stmt->bind_param('i',$usuarioId); $stmt->execute();
+            return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        }
+        $stmt=$this->conexion->prepare($sql.' AND c.creado_por=? ORDER BY c.nombre,u.nombre');
+        $stmt->bind_param('i',$administradorId); $stmt->execute();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function campaniasDelVendedor($vendedorId) {
+        $sql = 'SELECT vc.estado,vc.observacion,c.nombre,c.descripcion,c.fecha_inicio,c.fecha_fin,c.estado campania_estado
+                FROM vendedores_campanias vc INNER JOIN campanias c ON c.id=vc.campania_id
+                WHERE vc.vendedor_id=? ORDER BY vc.id DESC';
+        $stmt=$this->conexion->prepare($sql); $stmt->bind_param('i',$vendedorId); $stmt->execute();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
 }

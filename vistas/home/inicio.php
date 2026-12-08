@@ -1,57 +1,31 @@
-<?php
-require __DIR__ . '/../header.php';
-require __DIR__ . '/../navbar.php';
-?>
+<?php require __DIR__.'/../header.php'; require __DIR__.'/../navbar.php'; ?>
 
-<main class="container py-5">
-    <div class="row justify-content-center text-center">
-        <div class="col-12 col-md-10 col-lg-8">
-
-            <span class="badge text-bg-primary mb-3">
-                Recaudación organizada
-            </span>
-
-            <h1 class="display-5 fw-bold">
-                Gestioná tus campañas solidarias en un solo lugar
-            </h1>
-
-            <p class="lead text-secondary">
-                Controlá productos, stock, vendedores, ventas,
-                pagos, entregas y rendiciones.
-            </p>
-
+<main class="home-portada overflow-hidden">
+  <section class="container py-5">
+    <div class="row align-items-center g-4 g-lg-5 home-hero">
+      <div class="col-lg-5 text-center text-lg-start">
+        <span class="badge rounded-pill text-bg-primary px-3 py-2 mb-3">Recaudación organizada</span>
+        <h1 class="display-5 fw-bold mb-3">Gestioná tus campañas solidarias en un solo lugar</h1>
+        <p class="lead text-secondary mb-4">Controlá productos, stock, vendedores, ventas, pagos, entregas y rendiciones de manera sencilla.</p>
+        <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3 text-secondary">
+          <span>✓ Información ordenada</span><span>✓ Reportes claros</span><span>✓ Acceso responsive</span>
         </div>
+      </div>
+      <div class="col-lg-7 text-center">
+        <img class="img-fluid home-hero-img" src="img/portada-beneficios.png" alt="Voluntarios organizando productos y fondos de una campaña solidaria">
+      </div>
     </div>
+  </section>
 
-    <div class="row justify-content-center mt-4">
-        <div class="col-12 col-md-10 col-lg-8">
-            <div class="card p-4">
-                <h4 class="text-center">Funciones principales</h4>
-
-                <div class="row g-3 mt-1 text-center">
-                    <div class="col-12 col-sm-6">
-                        <div class="p-3 bg-light rounded">Campañas</div>
-                    </div>
-
-                    <div class="col-12 col-sm-6">
-                        <div class="p-3 bg-light rounded">
-                            Productos y stock
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6">
-                        <div class="p-3 bg-light rounded">
-                            Ventas y pagos
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6">
-                        <div class="p-3 bg-light rounded">Reportes</div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <section class="container pb-5" aria-labelledby="funciones-principales">
+    <div class="text-center mb-4"><h2 id="funciones-principales" class="h3 fw-bold">Todo lo necesario para gestionar un beneficio</h2><p class="text-secondary mb-0">Las tareas más importantes, reunidas en un mismo sistema.</p></div>
+    <div class="row g-3">
+      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon" aria-hidden="true">▣</span><h3 class="h5 mt-3">Campañas</h3><p class="text-secondary mb-0">Creación, activación y seguimiento de cada beneficio.</p></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon success" aria-hidden="true">▦</span><h3 class="h5 mt-3">Productos y stock</h3><p class="text-secondary mb-0">Control de productos disponibles y alertas de stock bajo.</p></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon warning" aria-hidden="true">$</span><h3 class="h5 mt-3">Ventas y pagos</h3><p class="text-secondary mb-0">Registro de operaciones, cobros y montos pendientes.</p></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card home-feature-card h-100 p-4"><span class="home-feature-icon" aria-hidden="true">↗</span><h3 class="h5 mt-3">Reportes</h3><p class="text-secondary mb-0">Indicadores claros para acompañar cada decisión.</p></div></div>
     </div>
+  </section>
 </main>
 
-<?php require __DIR__ . '/../footer.php'; ?>
+<?php require __DIR__.'/../footer.php'; ?>
