@@ -3,7 +3,12 @@ require_once __DIR__.'/../modelos/Campania.php';require_once __DIR__.'/../modelo
 class HomeController {
     private $conexion;
     public function __construct($conexion){$this->conexion=$conexion;}
-    public function inicio(){if(usuarioActual()){header('Location: index.php?c=home&a=panel');exit;}require __DIR__.'/../vistas/home/inicio.php';}
+    public function inicio(){
+        if(usuarioActual()){header('Location: index.php?c=home&a=panel');exit;}
+        $campaniaModelo=new Campania($this->conexion);
+        $campaniaActiva=$campaniaModelo->activaMasReciente();
+        require __DIR__.'/../vistas/home/inicio.php';
+    }
     public function nosotros(){require __DIR__.'/../vistas/paginas/nosotros.php';}
     public function comoFunciona(){require __DIR__.'/../vistas/paginas/como_funciona.php';}
     public function preguntas(){require __DIR__.'/../vistas/paginas/preguntas.php';}

@@ -1,3 +1,4 @@
+-- Instalación limpia. ATENCIÓN: elimina la base anterior y todos sus datos.
 DROP DATABASE IF EXISTS gestion_beneficios;
 CREATE DATABASE gestion_beneficios CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE gestion_beneficios;
@@ -19,6 +20,7 @@ CREATE TABLE usuarios (
 
 -- El administrador se carga únicamente desde la base de datos.
 -- Usuario inicial: admin@gestion.local / Admin1234
+-- Cambiar la contraseña desde Mi perfil después del primer ingreso.
 INSERT INTO usuarios (nombre,email,contrasena_hash,rol)
 VALUES ('Administrador inicial','admin@gestion.local','$2y$10$sVBtpERcDgrLkZYaGbnjaOpEoabLYojGR.TDkXqjLWXhEwhheMzzm','ADMINISTRADOR');
 
@@ -26,6 +28,7 @@ CREATE TABLE campanias (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
     descripcion TEXT NULL,
+    imagen VARCHAR(255) NULL,
     fecha_inicio DATE NOT NULL,
     fecha_fin DATE NOT NULL,
     estado ENUM('BORRADOR','ACTIVA','CERRADA') NOT NULL DEFAULT 'BORRADOR',
@@ -40,6 +43,7 @@ CREATE TABLE productos (
     nombre VARCHAR(150) NOT NULL,
     descripcion TEXT NULL,
     precio DECIMAL(12,2) NOT NULL,
+    stock_inicial INT NOT NULL DEFAULT 0,
     stock_actual INT NOT NULL DEFAULT 0,
     stock_minimo INT NOT NULL DEFAULT 5,
     activo TINYINT(1) NOT NULL DEFAULT 1,
@@ -114,12 +118,19 @@ CREATE TABLE rendicion_pagos (
     FOREIGN KEY (pago_id) REFERENCES pagos(id)
 );
 
+-- =========================================================
+-- DATOS DE PRUEBA PARA LA PRESENTACION
+-- Contraseñas:
+--   Administradores: Admin1234
+--   Vendedores:      Vendedor1234
+-- =========================================================
 
+-- Dos administradores adicionales. Cada uno posee campañas y datos propios.
 INSERT INTO usuarios (id,nombre,email,contrasena_hash,rol,telefono,documento,direccion,fecha_nacimiento) VALUES
 (2,'María González','maria.admin@gestion.local','$2y$10$sVBtpERcDgrLkZYaGbnjaOpEoabLYojGR.TDkXqjLWXhEwhheMzzm','ADMINISTRADOR','3764-555101','28111222','Av. San Martín 850','1982-04-15'),
 (3,'Carlos Benítez','carlos.admin@gestion.local','$2y$10$sVBtpERcDgrLkZYaGbnjaOpEoabLYojGR.TDkXqjLWXhEwhheMzzm','ADMINISTRADOR','3764-555102','25999888','Belgrano 1240','1978-09-21');
 
--- Vendedores de prueba. 
+-- Vendedores de prueba. El último queda sin campaña para probar la asignación.
 INSERT INTO usuarios (id,nombre,email,contrasena_hash,rol,telefono,documento,direccion,fecha_nacimiento) VALUES
 (4,'Ana López','ana.vendedor@gestion.local','$2y$10$oo87tDz7DR1/wyh0Ar2.3Ojks6BlLQfqrS8mdLEmO0CxlHcYddVUC','VENDEDOR','3764-600101','40111222','Calle Córdoba 120','1995-02-10'),
 (5,'Luis Fernández','luis.vendedor@gestion.local','$2y$10$oo87tDz7DR1/wyh0Ar2.3Ojks6BlLQfqrS8mdLEmO0CxlHcYddVUC','VENDEDOR','3764-600102','38222333','Calle Salta 245','1991-07-18'),
@@ -131,26 +142,26 @@ INSERT INTO usuarios (id,nombre,email,contrasena_hash,rol,telefono,documento,dir
 (11,'Nicolás Ríos','nicolas.vendedor@gestion.local','$2y$10$oo87tDz7DR1/wyh0Ar2.3Ojks6BlLQfqrS8mdLEmO0CxlHcYddVUC','VENDEDOR','3764-600108','40888999','Calle Colón 804','1994-12-12'),
 (12,'Camila Torres','camila.vendedor@gestion.local','$2y$10$oo87tDz7DR1/wyh0Ar2.3Ojks6BlLQfqrS8mdLEmO0CxlHcYddVUC','VENDEDOR','3764-600109','44999000','Calle Ayacucho 910','2001-03-27');
 
-INSERT INTO campanias (id,nombre,descripcion,fecha_inicio,fecha_fin,estado,creado_por) VALUES
-(1,'Venta de Pollos Solidarios','Recaudación para mejorar el comedor de la institución.',DATE_SUB(CURDATE(),INTERVAL 30 DAY),DATE_ADD(CURDATE(),INTERVAL 30 DAY),'ACTIVA',1),
-(2,'Bono Colaboración Escolar','Sorteo solidario para comprar materiales y equipamiento.',DATE_SUB(CURDATE(),INTERVAL 15 DAY),DATE_ADD(CURDATE(),INTERVAL 45 DAY),'ACTIVA',1),
-(3,'Feria de Pastelitos','Campaña anterior utilizada para consultar el historial.',DATE_SUB(CURDATE(),INTERVAL 120 DAY),DATE_SUB(CURDATE(),INTERVAL 70 DAY),'CERRADA',1),
-(4,'Locro Comunitario','Beneficio organizado por la asociación vecinal.',DATE_SUB(CURDATE(),INTERVAL 20 DAY),DATE_ADD(CURDATE(),INTERVAL 20 DAY),'ACTIVA',2),
-(5,'Rifa Club Juvenil','Rifa para adquirir elementos deportivos.',DATE_SUB(CURDATE(),INTERVAL 10 DAY),DATE_ADD(CURDATE(),INTERVAL 50 DAY),'ACTIVA',3);
+INSERT INTO campanias (id,nombre,descripcion,imagen,fecha_inicio,fecha_fin,estado,creado_por) VALUES
+(1,'Venta de Pollos Solidarios','Recaudación para mejorar el comedor de la institución.','img/portada-beneficios.png',DATE_SUB(CURDATE(),INTERVAL 30 DAY),DATE_ADD(CURDATE(),INTERVAL 30 DAY),'ACTIVA',1),
+(2,'Bono Colaboración Escolar','Sorteo solidario para comprar materiales y equipamiento.','img/portada-beneficios.png',DATE_SUB(CURDATE(),INTERVAL 15 DAY),DATE_ADD(CURDATE(),INTERVAL 45 DAY),'ACTIVA',1),
+(3,'Feria de Pastelitos','Campaña anterior utilizada para consultar el historial.','img/portada-beneficios.png',DATE_SUB(CURDATE(),INTERVAL 120 DAY),DATE_SUB(CURDATE(),INTERVAL 70 DAY),'CERRADA',1),
+(4,'Locro Comunitario','Beneficio organizado por la asociación vecinal.','img/portada-beneficios.png',DATE_SUB(CURDATE(),INTERVAL 20 DAY),DATE_ADD(CURDATE(),INTERVAL 20 DAY),'ACTIVA',2),
+(5,'Rifa Club Juvenil','Rifa para adquirir elementos deportivos.','img/portada-beneficios.png',DATE_SUB(CURDATE(),INTERVAL 10 DAY),DATE_ADD(CURDATE(),INTERVAL 50 DAY),'ACTIVA',3);
 
-INSERT INTO productos (id,campania_id,nombre,descripcion,precio,stock_actual,stock_minimo,activo) VALUES
-(1,1,'Pollo asado','Pollo asado con guarnición.',12000.00,37,10,1),
-(2,1,'Docena de empanadas','Empanadas de carne.',8000.00,24,8,1),
-(3,1,'Gaseosa 2 litros','Bebida para acompañar el pedido.',2500.00,46,10,1),
-(4,1,'Caja de alfajores','Caja de seis alfajores artesanales.',4500.00,4,5,1),
-(5,2,'Número de bono','Número para el sorteo colaboración.',3000.00,189,20,1),
-(6,2,'Bono familiar x 3','Promoción de tres números.',8000.00,60,10,1),
-(7,3,'Docena de pastelitos','Producto de una campaña cerrada.',5000.00,15,5,0),
-(8,4,'Porción de locro','Porción individual de locro.',7500.00,17,8,1),
-(9,4,'Media docena de empanadas','Empanadas de carne cortada a cuchillo.',6000.00,28,8,1),
-(10,4,'Pan casero','Pan casero grande.',2200.00,4,5,1),
-(11,5,'Número de rifa','Número individual para la rifa.',2500.00,94,15,1),
-(12,5,'Talón de cinco números','Talón promocional.',11000.00,20,5,1);
+INSERT INTO productos (id,campania_id,nombre,descripcion,precio,stock_inicial,stock_actual,stock_minimo,activo) VALUES
+(1,1,'Pollo asado','Pollo asado con guarnición.',12000.00,40,37,10,1),
+(2,1,'Docena de empanadas','Empanadas de carne.',8000.00,25,24,8,1),
+(3,1,'Gaseosa 2 litros','Bebida para acompañar el pedido.',2500.00,50,46,10,1),
+(4,1,'Caja de alfajores','Caja de seis alfajores artesanales.',4500.00,4,4,5,1),
+(5,2,'Número de bono','Número para el sorteo colaboración.',3000.00,194,189,20,1),
+(6,2,'Bono familiar x 3','Promoción de tres números.',8000.00,60,60,10,1),
+(7,3,'Docena de pastelitos','Producto de una campaña cerrada.',5000.00,17,15,5,0),
+(8,4,'Porción de locro','Porción individual de locro.',7500.00,20,17,8,1),
+(9,4,'Media docena de empanadas','Empanadas de carne cortada a cuchillo.',6000.00,30,28,8,1),
+(10,4,'Pan casero','Pan casero grande.',2200.00,4,4,5,1),
+(11,5,'Número de rifa','Número individual para la rifa.',2500.00,100,94,15,1),
+(12,5,'Talón de cinco números','Talón promocional.',11000.00,20,20,5,1);
 
 INSERT INTO vendedores_campanias (id,vendedor_id,campania_id,estado,observacion) VALUES
 (1,4,1,'ACTIVO',NULL),

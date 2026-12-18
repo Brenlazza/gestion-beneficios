@@ -82,4 +82,19 @@ class Vendedor {
         $stmt=$this->conexion->prepare($sql); $stmt->bind_param('i',$vendedorId); $stmt->execute();
         return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
+
+    public function historial($vendedorId,$estado,$texto,$desde,$hasta) {
+        $buscar='%'.$texto.'%';
+        $sql="SELECT c.nombre,c.fecha_inicio,c.fecha_fin,c.estado,
+                COALESCE((SELECT SUM(d.cantidad) FROM detalle_ventas d INNER JOIN ventas v ON v.id=d.venta_id WHERE v.vendedor_campania_id=vc.id),0) productos_vendidos,
+                COALESCE((SELECT SUM(p.monto) FROM pagos p INNER JOIN ventas v ON v.id=p.venta_id WHERE v.vendedor_campania_id=vc.id),0) recaudado
+              FROM vendedores_campanias vc INNER JOIN campanias c ON c.id=vc.campania_id
+              WHERE vc.vendedor_id=? AND c.estado IN ('ACTIVA','CERRADA')
+                AND (?='' OR c.estado=?) AND (?='' OR c.nombre LIKE ?)
+                AND (?='' OR c.fecha_inicio>=?) AND (?='' OR c.fecha_fin<=?)
+              ORDER BY c.fecha_inicio DESC,c.id DESC";
+        $stmt=$this->conexion->prepare($sql);
+        $stmt->bind_param('issssssss',$vendedorId,$estado,$estado,$texto,$buscar,$desde,$desde,$hasta,$hasta);
+        $stmt->execute();return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
 }

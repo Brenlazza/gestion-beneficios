@@ -22,8 +22,8 @@ class Producto {
     }
 
     public function crear($campania, $nombre, $descripcion, $precio, $stock, $minimo, $administradorId) {
-        $stmt = $this->conexion->prepare('INSERT INTO productos(campania_id,nombre,descripcion,precio,stock_actual,stock_minimo) SELECT id,?,?,?,?,? FROM campanias WHERE id=? AND creado_por=?');
-        $stmt->bind_param('ssdiiii', $nombre, $descripcion, $precio, $stock, $minimo, $campania, $administradorId);
+        $stmt = $this->conexion->prepare('INSERT INTO productos(campania_id,nombre,descripcion,precio,stock_inicial,stock_actual,stock_minimo) SELECT id,?,?,?,?,?,? FROM campanias WHERE id=? AND creado_por=?');
+        $stmt->bind_param('ssdiiiii', $nombre, $descripcion, $precio, $stock, $stock, $minimo, $campania, $administradorId);
         return $stmt->execute() && $stmt->affected_rows > 0;
     }
 

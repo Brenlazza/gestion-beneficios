@@ -23,7 +23,7 @@
     <a href="index.php?c=home&a=panel"><?=icono('inicio','icono-azul')?> <span>Panel</span></a>
     <?php if(esAdministrador()): ?><a href="index.php?c=campania&a=inicio"><?=icono('campania','icono-violeta')?> <span>Campañas</span></a><a href="index.php?c=producto&a=inicio"><?=icono('producto','icono-naranja')?> <span>Productos y stock</span></a><a href="index.php?c=vendedor&a=inicio"><?=icono('usuarios','icono-verde')?> <span>Vendedores</span></a><?php endif; ?>
     <a href="index.php?c=venta&a=inicio"><?=icono('venta','icono-azul')?> <span>Ventas</span></a><a href="index.php?c=pago&a=inicio"><?=icono('pago','icono-verde')?> <span>Pagos</span></a><a href="index.php?c=rendicion&a=inicio"><?=icono('rendicion','icono-naranja')?> <span>Rendiciones</span></a>
-    <?php if(esAdministrador()): ?><a href="index.php?c=reporte&a=inicio"><?=icono('reporte','icono-violeta')?> <span>Reportes</span></a><?php endif; ?>
+    <?php if(esAdministrador()): ?><a href="index.php?c=reporte&a=inicio"><?=icono('reporte','icono-violeta')?> <span>Reportes</span></a><?php else:?><a href="index.php?c=vendedor&a=historial"><?=icono('calendario','icono-violeta')?> <span>Mi historial</span></a><a href="index.php?c=reporte&a=resumenVendedorPdf"><?=icono('reporte','icono-verde')?> <span>Mi resumen PDF</span></a><?php endif; ?>
     <a href="index.php?c=usuario&a=perfil"><?=icono('perfil','icono-azul')?> <span>Mi perfil</span></a>
   </div>
 </aside>

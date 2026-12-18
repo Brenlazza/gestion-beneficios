@@ -17,6 +17,19 @@
     </div>
   </section>
 
+  <section class="container pb-5" aria-labelledby="campania-activa">
+    <div class="card overflow-hidden border-0 campania-destacada">
+      <?php if($campaniaActiva):?>
+        <div class="row g-0 align-items-stretch">
+          <div class="col-lg-6"><?php if($campaniaActiva['imagen']):?><img class="campania-destacada-img" src="<?=e($campaniaActiva['imagen'])?>" alt="Imagen de <?=e($campaniaActiva['nombre'])?>"><?php else:?><div class="campania-sin-imagen"><?=icono('campania','icono-lg')?></div><?php endif;?></div>
+          <div class="col-lg-6"><div class="p-4 p-lg-5 h-100 d-flex flex-column justify-content-center"><span class="badge text-bg-success align-self-start mb-3">Campaña activa más reciente</span><h2 id="campania-activa" class="fw-bold"><?=e($campaniaActiva['nombre'])?></h2><p class="text-secondary fs-5"><?=e($campaniaActiva['descripcion'])?></p><p class="mb-0"><strong>Finaliza:</strong> <?=date('d/m/Y',strtotime($campaniaActiva['fecha_fin']))?></p></div></div>
+        </div>
+      <?php else:?>
+        <div class="p-5 text-center"><span class="home-feature-icon mx-auto mb-3"><?=icono('campania','icono-lg')?></span><h2 id="campania-activa" class="h3">No hay campañas activas en este momento</h2><p class="text-secondary fs-5 mb-0">¿Tenés una buena iniciativa o causa que quieras apoyar? ¡Creá tu campaña de recaudación!</p></div>
+      <?php endif;?>
+    </div>
+  </section>
+
   <section class="container pb-5" aria-labelledby="funciones-principales">
     <div class="text-center mb-4"><h2 id="funciones-principales" class="h3 fw-bold">Todo lo necesario para gestionar un beneficio</h2><p class="text-secondary mb-0">Las tareas más importantes, reunidas en un mismo sistema.</p></div>
     <div class="row g-3">

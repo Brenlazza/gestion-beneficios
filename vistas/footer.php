@@ -29,8 +29,7 @@
       </div>
     </div>
     <div class="footer-inferior d-flex flex-column flex-md-row justify-content-between gap-2 mt-5 pt-4 small">
-      <span>© <?=date('Y')?> Sistema de Gestión de Beneficios</span>
-      <span>Proyecto académico desarrollado por Brenda Lazzaroni</span>
+      <span>© <?=date('Y')?> Sistema de Gestión de Beneficios Desarrollado por Lazzaroni Brenda</span>
     </div>
   </div>
 </footer>

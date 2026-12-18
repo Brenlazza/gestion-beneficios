@@ -17,11 +17,11 @@ $rutas = [
     'usuario' => ['UsuarioController', ['login','registro','perfil','salir']],
     'campania' => ['CampaniaController', ['inicio','crear','editar','estado']],
     'producto' => ['ProductoController', ['inicio','crear','editar','ajustar']],
-    'vendedor' => ['VendedorController', ['inicio','crear','asignar','estado']],
+    'vendedor' => ['VendedorController', ['inicio','crear','asignar','estado','historial']],
     'venta' => ['VentaController', ['inicio','crear','entregar']],
     'pago' => ['PagoController', ['inicio','crear']],
     'rendicion' => ['RendicionController', ['inicio','crear','estado']],
-    'reporte' => ['ReporteController', ['inicio']]
+    'reporte' => ['ReporteController', ['inicio','pdf','resumenVendedorPdf']]
 ];
 
 if (!isset($rutas[$c]) || !in_array($a, $rutas[$c][1])) {
